@@ -1,0 +1,98 @@
+-- Add stores, skipping names already in stores.
+INSERT INTO stores (name)
+SELECT DISTINCT btrim(s."Geschaeft")
+FROM staging_import AS s
+WHERE NULLIF(btrim(s."Geschaeft"), '') IS NOT NULL
+  AND NOT EXISTS (
+      SELECT 1
+      FROM stores AS st
+      WHERE st.name = btrim(s."Geschaeft")
+  );
+
+-- Add categories, skipping existing names.
+INSERT INTO categories (name)
+SELECT DISTINCT btrim(s."Kategorie")
+FROM staging_import AS s
+WHERE NULLIF(btrim(s."Kategorie"), '') IS NOT NULL
+ON CONFLICT (name) DO NOTHING;
+
+-- Add receipts, skipping existing receipt IDs.
+INSERT INTO receipts (
+    external_receipt_id,
+    store_id,
+    account_id,
+    transaction_date,
+    payment_method
+)
+SELECT DISTINCT
+    btrim(s."Bon_ID"),
+    st.id,
+    1,
+    to_date(btrim(s."Kaufdatum"), 'DD.MM.YYYY'),
+    CASE
+        WHEN lower(btrim(coalesce(s."Bargeldlos", ''))) = 'x'
+        THEN 'cashless'
+        ELSE 'cash'
+    END
+FROM staging_import AS s
+JOIN stores AS st
+    ON st.name = btrim(s."Geschaeft")
+WHERE NULLIF(btrim(s."Bon_ID"), '') IS NOT NULL
+  AND NULLIF(btrim(s."Kaufdatum"), '') IS NOT NULL
+ON CONFLICT (external_receipt_id) DO NOTHING;
+
+-- Add transaction items.
+-- Assumes German number formatting: period = thousands separator,
+-- comma = decimal separator. Unparseable values become NULL.
+INSERT INTO transaction_items (
+    receipt_id,
+    category_id,
+    item_name,
+    raw_item_name,
+    quantity,
+    unit,
+    list_price,
+    discount_amount,
+    final_price,
+    vat_rate
+)
+SELECT
+    r.id,
+    c.id,
+    s."Artikel",
+    s."Artikel_Bontext",
+    CASE
+        WHEN n.quantity_txt ~ '^-?([0-9]+(\.[0-9]*)?|\.[0-9]+)$'
+        THEN n.quantity_txt::numeric
+    END,
+    s."Einheit",
+    CASE
+        WHEN n.list_price_txt ~ '^-?([0-9]+(\.[0-9]*)?|\.[0-9]+)$'
+        THEN n.list_price_txt::numeric
+    END,
+    CASE
+        WHEN n.discount_txt ~ '^-?([0-9]+(\.[0-9]*)?|\.[0-9]+)$'
+        THEN n.discount_txt::numeric
+    END,
+    CASE
+        WHEN n.final_price_txt ~ '^-?([0-9]+(\.[0-9]*)?|\.[0-9]+)$'
+        THEN n.final_price_txt::numeric
+    END,
+    CASE
+        WHEN n.vat_rate_txt ~ '^-?([0-9]+(\.[0-9]*)?|\.[0-9]+)$'
+        THEN n.vat_rate_txt::numeric
+    END
+FROM staging_import AS s
+JOIN receipts AS r
+    ON r.external_receipt_id = btrim(s."Bon_ID")
+JOIN categories AS c
+    ON c.name = btrim(s."Kategorie")
+CROSS JOIN LATERAL (
+    SELECT
+        replace(replace(regexp_replace(trim(s."Menge"), '[^0-9,.-]', '', 'g'), '.', ''), ',', '.') AS quantity_txt,
+        replace(replace(regexp_replace(trim(s."Listenpreis"), '[^0-9,.-]', '', 'g'), '.', ''), ',', '.') AS list_price_txt,
+        replace(replace(regexp_replace(trim(s."Rabatt"), '[^0-9,.-]', '', 'g'), '.', ''), ',', '.') AS discount_txt,
+        replace(replace(regexp_replace(trim(s."Endpreis"), '[^0-9,.-]', '', 'g'), '.', ''), ',', '.') AS final_price_txt,
+        replace(replace(regexp_replace(trim(s."MwSt_Satz"), '[^0-9,.-]', '', 'g'), '.', ''), ',', '.') AS vat_rate_txt
+) AS n
+WHERE s."Artikel" IS NOT NULL;
