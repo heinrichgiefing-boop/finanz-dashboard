@@ -6,7 +6,6 @@ import {
   Cell,
   ResponsiveContainer,
   Tooltip,
-  Legend,
 } from "recharts";
 
 const COLORS = [
@@ -20,34 +19,49 @@ const COLORS = [
   "#4b5563",
 ];
 
-export default function CategoryPieChart(
-  { data }: any
-) {
+export default function CategoryPieChart({
+  data,
+}: any) {
+
+  const topCategories =
+    [...data]
+      .sort(
+        (a, b) =>
+          b.amount - a.amount
+      )
+      .slice(0, 10);
 
   return (
-
     <div className="bg-white rounded-xl shadow p-6 mt-8">
 
       <h2 className="text-2xl font-bold mb-4">
         Kategorien
       </h2>
 
-      <div style={{ width: "100%", height: 500 }}>
+      <div
+        style={{
+          width: "100%",
+          height: 320,
+        }}
+      >
 
         <ResponsiveContainer>
 
           <PieChart>
 
             <Pie
-              data={data}
+              data={topCategories}
               dataKey="amount"
               nameKey="category"
-              outerRadius={180}
-              label
+              outerRadius={100}
+              label={false}
             >
 
-              {data.map(
-                (_: any, index: number) => (
+              {topCategories.map(
+                (
+                  _: any,
+                  index: number
+                ) => (
 
                   <Cell
                     key={index}
@@ -66,11 +80,61 @@ export default function CategoryPieChart(
 
             <Tooltip />
 
-            <Legend />
-
           </PieChart>
 
         </ResponsiveContainer>
+
+      </div>
+
+      <div className="mt-6 space-y-2">
+
+        {topCategories.map(
+          (
+            item: any,
+            index: number
+          ) => (
+
+            <div
+              key={item.category}
+              className="
+                flex
+                justify-between
+                items-center
+                text-sm
+              "
+            >
+
+              <div className="flex items-center gap-2">
+
+                <div
+                  className="w-3 h-3 rounded"
+                  style={{
+                    backgroundColor:
+                      COLORS[
+                        index %
+                        COLORS.length
+                      ],
+                  }}
+                />
+
+                <span>
+                  {item.category}
+                </span>
+
+              </div>
+
+              <span className="font-semibold">
+                €
+                {" "}
+                {Number(
+                  item.amount
+                ).toFixed(2)}
+              </span>
+
+            </div>
+
+          )
+        )}
 
       </div>
 
