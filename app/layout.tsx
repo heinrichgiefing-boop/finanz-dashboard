@@ -8,7 +8,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="de">
-      <body>
+      <body className="bg-slate-100 text-slate-900">
 
         <Navbar />
 

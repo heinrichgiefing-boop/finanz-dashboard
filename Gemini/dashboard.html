@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><script type='text/javascript' nonce='mx76b6Alpx0KO6cV/toZIQ==' src='https://contribution.usercontent.google.com/5YBOmxdNHfl7WVOOg5ccB8dFwWP7YQeaJpzcyvhygyowJ_xNSrCgiaHGm5gYiFuGNxYmAcAfyMIVLRPH_ac5m3bbcirfJAxG5g1vjySw-RgZj5_Bl6KIYjJg069E-vq81Lgvi2GRKXwUM9P3_rIYoXkC1TCv_mQQEEwZxzgIBZu5kOlPKTf2ELgRpQGESPfCGPb7wyshoMwz9thmhSG6B6_2kw3bhMcdHO35LhQ0zV70ccbx9XkFWGSf63aHIBqoVF0RVXMZMSBWBGpu5grKsxG2aRh_jsSL2CclVdo3K1SxRHRWQpcUym2ouVFNOYi88xU9CjW7-S7aECww2Uh_1ZKoAvUh6knDKsmJ063q_6SIAj7YgMPk50KRvD7XvGG51AW44zFblb9Uer_EV92ICciMFe64yJ9NydrS8r3IOkNPbMJxjUpo29KXSio8761nN9tVuKycr7lCHPkyRS5MmEeR7sWGMr8YZQU7W9itmwcHD4m7bQciC4zX6qroY8_8PFEEAkL5BTOhkLKOIrMCdH9e7efSpDYEm_3HsJAwfIj8Lj5Sr3QspyPPwz7jVl9KjAzANHp74fkwxmwDXQP6UfbxtaS7AdEFjkpQojyPvmMtfG8DMeBpPbjk_eLtd8o5hWSYaglVXX5vPs8IGUwNnXoqprrRL6cHOP5E2EIluP9DWrMb7g1voe7eZYT-wrgTLoiHfYZ_Cu4-OS7MUDHtyT2d'></script>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Einkaufs-Dashboard</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1a73e8;
+      --primary-hover: #1557b0;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --muted: #656d76;
+      --error-bg: #ffebe9;
+      --error-text: #cf222e;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); margin: 0; padding: 16px; }
+    .container { max-width: 820px; margin: 0 auto; background: var(--card); border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 18px;
+      background: #eaeef2;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .nav-tab {
+      flex: 1;
+      text-align: center;
+      padding: 9px 8px;
+      border-radius: 7px;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #656d76;
+      transition: all 0.15s ease;
+    }
+    .nav-tab:hover { color: #1f2328; }
+    .nav-tab.active {
+      background: #ffffff;
+      color: #1a73e8;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+    h1 { font-size: 1.35rem; margin: 0 0 14px; }
+    .top-bar { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; margin-bottom: 16px; }
+    @media (max-width: 520px) { .top-bar { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    input, select {
+      width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem; background: #fff;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
+    .btn {
+      border: none; border-radius: 8px; padding: 10px 16px; font-size: 0.92rem; font-weight: 600; cursor: pointer;
+      background: var(--primary); color: #fff;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 540px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi-card {
+      background: #f6f8fa;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 1.25rem; font-weight: 700; margin-top: 4px; color: var(--text); }
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 540px) { .filter-bar { grid-template-columns: 1fr; } }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .receipt-scroll-list {
+      max-height: 1420px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fafbfc;
+      padding: 8px;
+    }
+    .receipt-scroll-list::-webkit-scrollbar { width: 8px; }
+    .receipt-scroll-list::-webkit-scrollbar-track { background: #f0f2f5; border-radius: 8px; }
+    .receipt-scroll-list::-webkit-scrollbar-thumb { background: #c1c8d0; border-radius: 8px; }
+    .receipt-scroll-list::-webkit-scrollbar-thumb:hover { background: #9aa3ad; }
+
+    details.receipt-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      transition: box-shadow 0.15s ease;
+    }
+    details.receipt-item:last-child { margin-bottom: 0; }
+    details.receipt-item[open] { box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+    summary.receipt-summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 11px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    summary.receipt-summary::-webkit-details-marker { display: none; }
+    .receipt-main { display: flex; flex-direction: column; gap: 3px; }
+    .receipt-store { font-weight: 700; font-size: 0.96rem; color: var(--text); }
+    .receipt-meta { font-size: 0.8rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge {
+      background: #eaeef2;
+      color: #24292f;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .badge-wife { background: #fbefff; color: #8250df; }
+    .receipt-amount { font-weight: 700; font-size: 1rem; white-space: nowrap; color: var(--text); }
+    .receipt-details {
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      background: #fcfdfe;
+      font-size: 0.85rem;
+    }
+    .item-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 5px 0;
+      border-bottom: 1px dashed #e5e8ec;
+      gap: 8px;
+    }
+    .item-line:last-child { border-bottom: none; }
+    .item-cat { font-size: 0.75rem; color: var(--muted); margin-left: 6px; }
+    .item-price { font-weight: 600; white-space: nowrap; }
+    .status-error {
+      margin-top: 12px; padding: 12px; border-radius: 8px; font-size: 0.9rem;
+      background: var(--error-bg); color: var(--error-text); display: none;
+    }
+    .empty-state { text-align: center; padding: 32px 16px; color: var(--muted); font-size: 0.92rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="nav-tabs">
+      <a href="index.html" class="nav-tab">📸 Mit Beleg</a>
+      <a href="ohne-beleg.html" class="nav-tab">✍️ Ohne Beleg</a>
+      <a href="dashboard.html" class="nav-tab active">📊 Dashboard</a>
+    </nav>
+
+    <h1>📊 Einkaufs-Dashboard</h1>
+
+    <div class="top-bar">
+      <div>
+        <label for="appSecret">App-Code (APP_UPLOAD_SECRET)</label>
+        <input type="password" id="appSecret" placeholder="Passwort eingeben"/>
+      </div>
+      <button type="button" class="btn" id="loadBtn">Aktualisieren</button>
+    </div>
+
+    <div id="errorBox" class="status-error"></div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Ausgaben (gefiltert)</div>
+        <div class="kpi-value" id="kpiTotal">0,00 €</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Anzahl Einkäufe</div>
+        <div class="kpi-value" id="kpiCount">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Ø pro Einkauf</div>
+        <div class="kpi-value" id="kpiAvg">0,00 €</div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div>
+        <label for="searchInput">Suche (Geschäft oder Artikel)</label>
+        <input type="text" id="searchInput" placeholder="z. B. Spar, Billa, Kaffee..."/>
+      </div>
+      <div>
+        <label for="monthFilter">Monat filtern</label>
+        <select id="monthFilter">
+          <option value="ALL">Alle geladenen Monate</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <span>Letzte Einkäufe (antippen für Details)</span>
+      <span id="listCounter">0 Einträge</span>
+    </div>
+
+    <div class="receipt-scroll-list" id="receiptList">
+      <div class="empty-state">Lade Einkäufe...</div>
+    </div>
+  </div>
+
+  <script>
+    const FUNCTION_URL = "https://jfdchbnjwyzdecsabqif.supabase.co/functions/v1/hyper-function";
+
+    const appSecretInput = document.getElementById("appSecret");
+    const loadBtn = document.getElementById("loadBtn");
+    const errorBox = document.getElementById("errorBox");
+    const receiptList = document.getElementById("receiptList");
+    const searchInput = document.getElementById("searchInput");
+    const monthFilter = document.getElementById("monthFilter");
+
+    let allReceipts = [];
+
+    const savedSecret = localStorage.getItem("bon_app_secret");
+    if (savedSecret) {
+      appSecretInput.value = savedSecret;
+      fetchReceipts();
+    } else {
+      receiptList.innerHTML = '<div class="empty-state">Bitte oben deinen App-Code eingeben und auf „Aktualisieren“ klicken.</div>';
+    }
+
+    loadBtn.addEventListener("click", fetchReceipts);
+    searchInput.addEventListener("input", renderList);
+    monthFilter.addEventListener("change", renderList);
+
+    async function fetchReceipts() {
+      const secret = appSecretInput.value.trim();
+      errorBox.style.display = "none";
+
+      if (!secret) {
+        errorBox.textContent = "❌ Bitte zuerst den App-Code eingeben.";
+        errorBox.style.display = "block";
+        return;
+      }
+
+      localStorage.setItem("bon_app_secret", secret);
+      loadBtn.disabled = true;
+      loadBtn.textContent = "Lade...";
+
+      try {
+        const res = await fetch(FUNCTION_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mode: "list",
+            appSecret: secret,
+            limit: 150
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+
+        allReceipts = data.receipts || [];
+        populateMonthFilter(allReceipts);
+        renderList();
+      } catch (err) {
+        errorBox.textContent = "❌ " + err.message;
+        errorBox.style.display = "block";
+        receiptList.innerHTML = '<div class="empty-state">Keine Daten geladen.</div>';
+      } finally {
+        loadBtn.disabled = false;
+        loadBtn.textContent = "Aktualisieren";
+      }
+    }
+
+    function populateMonthFilter(receipts) {
+      const currentVal = monthFilter.value;
+      const months = new Set();
+      receipts.forEach((r) => {
+        if (r.transaction_date && r.transaction_date.length >= 7) {
+          months.add(r.transaction_date.slice(0, 7));
+        }
+      });
+
+      const sortedMonths = Array.from(months).sort().reverse();
+      monthFilter.innerHTML = '<option value="ALL">Alle geladenen Monate</option>' +
+        sortedMonths.map((m) => `<option value="${m}">${formatMonthLabel(m)}</option>`).join("");
+
+      if (sortedMonths.includes(currentVal)) {
+        monthFilter.value = currentVal;
+      } else if (sortedMonths.length > 0 && currentVal === "ALL") {
+        const thisMonth = new Date().toISOString().slice(0, 7);
+        if (sortedMonths.includes(thisMonth)) {
+          monthFilter.value = thisMonth;
+        }
+      }
+    }
+
+    function formatMonthLabel(ym) {
+      const [y, m] = ym.split("-");
+      const names = ["Jän", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
+      const idx = parseInt(m, 10) - 1;
+      return `${names[idx] || m} ${y}`;
+    }
+
+    function formatDateDE(isoDate) {
+      if (!isoDate) return "Ohne Datum";
+      const [y, m, d] = isoDate.split("-");
+      return `${d}.${m}.${y}`;
+    }
+
+    function formatEuro(val) {
+      return (Number(val) || 0).toFixed(2).replace(".", ",") + " €";
+    }
+
+    function getReceiptTotal(r) {
+      const stored = Number(r.total_amount);
+      if (stored && Math.abs(stored) > 0.001) {
+        return stored;
+      }
+      const items = r.transaction_items || [];
+      return items.reduce((sum, it) => sum + (Number(it.final_price) || 0), 0);
+    }
+
+    function renderList() {
+      const query = searchInput.value.trim().toLowerCase();
+      const selectedMonth = monthFilter.value;
+
+      const filtered = allReceipts.filter((r) => {
+        if (selectedMonth !== "ALL" && !(r.transaction_date || "").startsWith(selectedMonth)) {
+          return false;
+        }
+        if (!query) return true;
+
+        const storeName = (r.stores?.name || "").toLowerCase();
+        const receiptId = (r.external_receipt_id || "").toLowerCase();
+        const itemsMatch = (r.transaction_items || []).some(
+          (it) =>
+            (it.item_name || "").toLowerCase().includes(query) ||
+            (it.categories?.name || "").toLowerCase().includes(query)
+        );
+        return storeName.includes(query) || receiptId.includes(query) || itemsMatch;
+      });
+
+      const totalSum = filtered.reduce((acc, r) => acc + getReceiptTotal(r), 0);
+      const avgSum = filtered.length > 0 ? totalSum / filtered.length : 0;
+
+      document.getElementById("kpiTotal").textContent = formatEuro(totalSum);
+      document.getElementById("kpiCount").textContent = String(filtered.length);
+      document.getElementById("kpiAvg").textContent = formatEuro(avgSum);
+      document.getElementById("listCounter").textContent = `${filtered.length} ${filtered.length === 1 ? "Eintrag" : "Einträge"}`;
+
+      if (filtered.length === 0) {
+        receiptList.innerHTML = '<div class="empty-state">Keine passenden Einkäufe gefunden.</div>';
+        return;
+      }
+
+      receiptList.innerHTML = filtered.map((r) => {
+        const store = r.stores?.name || "Unbekanntes Geschäft";
+        const items = r.transaction_items || [];
+        const isWife = (r.notes || "").includes("4234");
+        const isManual = (r.external_receipt_id || "").includes("-MANUELL-");
+
+        const itemsHtml = items.length > 0
+          ? items.map((it) => {
+              const qtyText = it.quantity && it.quantity !== 1 ? `${it.quantity} ${it.unit || "Stk"} × ` : "";
+              const catName = it.categories?.name || "Sonstiges";
+              return `
+                <div class="item-line">
+                  <div>
+                    <span>${qtyText}${escapeHtml(it.item_name)}</span>
+                    <span class="item-cat">[${escapeHtml(catName)}]</span>
+                  </div>
+                  <div class="item-price">${formatEuro(it.final_price)}</div>
+                </div>
+              `;
+            }).join("")
+          : '<div style="color:#656d76;">Keine Einzelpositionen hinterlegt.</div>';
+
+        return `
+          <details class="receipt-item">
+            <summary class="receipt-summary">
+              <div class="receipt-main">
+                <div class="receipt-store">${escapeHtml(store)}</div>
+                <div class="receipt-meta">
+                  <span>📅 ${formatDateDE(r.transaction_date)}</span>
+                  <span class="badge">${escapeHtml(r.payment_method || "Karte")}</span>
+                  <span>${items.length} Pos.</span>
+                  ${isWife ? '<span class="badge badge-wife">Karte Ehefrau</span>' : ""}
+                  ${isManual ? '<span class="badge">Ohne Beleg</span>' : ""}
+                </div>
+              </div>
+              <div class="receipt-amount">${formatEuro(getReceiptTotal(r))}</div>
+            </summary>
+            <div class="receipt-details">
+              <div style="font-size:0.76rem; color:#656d76; margin-bottom:6px;">
+                Beleg-ID: ${escapeHtml(r.external_receipt_id || "#" + r.id)}
+              </div>
+              ${itemsHtml}
+            </div>
+          </details>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>

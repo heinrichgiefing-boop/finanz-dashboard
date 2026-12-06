@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><script type='text/javascript' nonce='W8uv2sHAtikMnAqEoxOlkA==' src='https://contribution.usercontent.google.com/BgWLhHnOZ8x9x1bP8wT75IJAQsIGiS9LKldWFMtN1PxQELHNd_Po6VmNZo_WDUP-yVEmqJ2uLnmRPWYrqruNo-WYjf3o4c4qqXhykyURRaiTQpY819kTByKkreqXfSmgP-ogt5Wki19DtO6dwNS9v4k5Z7mLgTODDv5RSe5_a8nTPvF1HWCoibWrnMJQXwcnMih9_7GWxDsAoAfHR4m_AZ-12Mza73j9fJaaY8RVG-g-1Sb-fVWXrgUaCUI6uhy6u7MixMs2NF2SPtgo-7280rS3PWwwQlxMMCUmB3xradG80I5_8W0WDTrLkU4aTB5y8dUJqAXdqR-D-AWjl_exd3Uq3qYmJ870ZdMBzFhaSMpGHkKKLbx87J8UmHNzp24-bWirbwnvFe4nJkiaNpoUPMKLgVE8c9Wb7VuHmOIoC4kKTyX4w7VT-0rO3wLK0Lm7cn7wBdooweMLCARTbFeAg5eJ7Z5AS4DiwfAf7lBccsKcPJi540INQlH_mRm0oCwHQMl4AwjEa9Xs0yzMee9FH_2JDmWSf2KEDGcb1Hkv_-QHhzx11k8HaMRmTjK8O7qs9Q-Guk1thYoKNysigy-AT5GaGN__DcfB7deYrWQjHJbwx3neWkUUhY-Pclx_eGRzukawX3q90tAL0ayw9tBPujWVz5ViR0h3uPUkLerJgHTCehytG9TrdFbBsT7iwxELXLNocvKqhwcrJVow_A'></script>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Beleg-Scanner & Einkaufsanalyse</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1a73e8;
+      --primary-hover: #1557b0;
+      --success: #1a7f37;
+      --success-hover: #116329;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --muted: #656d76;
+      --success-bg: #dafbe1;
+      --success-text: #116329;
+      --error-bg: #ffebe9;
+      --error-text: #cf222e;
+      --warn-bg: #fff8c5;
+      --warn-text: #9a6700;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); margin: 0; padding: 16px; }
+    .container { max-width: 820px; margin: 0 auto; background: var(--card); border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 18px;
+      background: #eaeef2;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .nav-tab {
+      flex: 1;
+      text-align: center;
+      padding: 9px 8px;
+      border-radius: 7px;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #656d76;
+      transition: all 0.15s ease;
+    }
+    .nav-tab:hover { color: #1f2328; }
+    .nav-tab.active {
+      background: #ffffff;
+      color: #1a73e8;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+    h1 { font-size: 1.35rem; margin: 0 0 16px; }
+    h2 { font-size: 1.05rem; margin: 18px 0 10px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 580px) { .grid { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    input[type="text"], input[type="password"], input[type="date"], input[type="number"], select {
+      width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem; background: #fff;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
+    .pick-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pick-btn {
+      flex: 1;
+      min-width: 135px;
+      text-align: center;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: #eaeef2;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      margin-bottom: 0;
+      transition: background 0.15s ease;
+    }
+    .pick-btn:hover { background: #dfe4ea; }
+    .file-selected-info {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
+      word-break: break-all;
+    }
+    .btn { border: none; border-radius: 8px; padding: 11px 16px; font-size: 0.95rem; font-weight: 600; cursor: pointer; width: 100%; margin-top: 12px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: var(--success-hover); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-small { width: auto; padding: 6px 12px; font-size: 0.85rem; margin-top: 0; background: #eaeef2; color: var(--text); }
+    .status { margin-top: 14px; padding: 12px; border-radius: 8px; font-size: 0.9rem; display: none; }
+    .status.success { display: block; background: var(--success-bg); color: var(--success-text); }
+    .status.error { display: block; background: var(--error-bg); color: var(--error-text); }
+    .status.warn { display: block; background: var(--warn-bg); color: var(--warn-text); }
+    #previewSection { display: none; margin-top: 22px; border-top: 1px solid var(--border); padding-top: 18px; }
+    .checkbox-row { display: flex; align-items: center; gap: 8px; margin-top: 24px; }
+    .checkbox-row input { width: 18px; height: 18px; }
+    .checkbox-row label { margin: 0; color: var(--text); font-weight: 500; }
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; vertical-align: middle; }
+    th { background: #f6f8fa; color: var(--muted); font-weight: 600; }
+    td input, td select { padding: 6px 8px; font-size: 0.86rem; }
+    .num-input { width: 78px; text-align: right; }
+    .del-btn { background: transparent; border: none; color: #cf222e; font-size: 1.05rem; cursor: pointer; padding: 4px 6px; }
+    .sum-box {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: #f0f4f8; padding: 12px 14px; border-radius: 8px; margin-top: 14px; font-size: 0.92rem;
+    }
+    .badge-ok { color: #116329; font-weight: 700; }
+    .badge-diff { color: #cf222e; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="nav-tabs">
+      <a href="index.html" class="nav-tab active">📸 Mit Beleg</a>
+      <a href="ohne-beleg.html" class="nav-tab">✍️ Ohne Beleg</a>
+      <a href="dashboard.html" class="nav-tab">📊 Dashboard</a>
+    </nav>
+
+    <h1>📸 Einkaufsbeleg scannen & prüfen</h1>
+
+    <div class="grid">
+      <div>
+        <label for="appSecret">App-Code (APP_UPLOAD_SECRET)</label>
+        <input type="password" id="appSecret" placeholder="Passwort eingeben"/>
+      </div>
+      <div>
+        <label>Beleg auswählen (Foto, Galerie oder PDF)</label>
+        <div class="pick-row">
+          <label for="receiptImage" class="pick-btn">📷 Foto / Galerie</label>
+          <input type="file" id="receiptImage" accept="image/*" style="display:none;"/>
+
+          <label for="receiptPdf" class="pick-btn">📄 PDF-Beleg</label>
+          <input type="file" id="receiptPdf" accept="application/pdf" style="display:none;"/>
+        </div>
+        <div id="selectedFileName" class="file-selected-info">Keine Datei ausgewählt</div>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-primary" id="analyzeBtn">Beleg prüfen & analysieren</button>
+
+    <div id="statusBox" class="status"></div>
+    <div id="warnBox" class="status warn"></div>
+
+    <div id="previewSection">
+      <h2>Erkannte Kopfdaten (editierbar)</h2>
+      <div class="grid">
+        <div>
+          <label for="editStore">Geschäft / Filiale</label>
+          <input type="text" id="editStore"/>
+        </div>
+        <div>
+          <label for="editDate">Kaufdatum</label>
+          <input type="date" id="editDate"/>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="editReceiptId">Bon-ID (external_receipt_id)</label>
+          <input type="text" id="editReceiptId"/>
+        </div>
+        <div>
+          <label for="editPayment">Zahlungsart</label>
+          <select id="editPayment">
+            <option value="Karte">Karte</option>
+            <option value="Bluecode">Bluecode</option>
+            <option value="PayPal">PayPal</option>
+            <option value="Bar">Bar</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="editReceiptTotal">Bonsumme laut Beleg (€)</label>
+          <input type="number" step="0.01" id="editReceiptTotal"/>
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="editWifeCard"/>
+          <label for="editWifeCard">Karte Ehefrau (4234)</label>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
+        <h2 style="margin:0;">Positionen</h2>
+        <button type="button" class="btn btn-small" id="addRowBtn">+ Zeile</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Artikelname</th>
+              <th>Kategorie</th>
+              <th>Menge</th>
+              <th>Listenpreis</th>
+              <th>Rabatt</th>
+              <th>Endpreis</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="itemsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="sum-box">
+        <div>Bonsumme: <strong id="displayReceiptTotal">0,00 €</strong></div>
+        <div>Berechnete Summe: <strong id="displayCalcTotal">0,00 €</strong></div>
+        <div id="sumMatchBadge"></div>
+      </div>
+
+      <button type="button" class="btn btn-success" id="approveBtn">Prüfen & in Datenbank speichern</button>
+    </div>
+  </div>
+
+  <script>
+    const FUNCTION_URL = "https://jfdchbnjwyzdecsabqif.supabase.co/functions/v1/hyper-function";
+
+    const CATEGORIES = [
+      "Obst/Gemüse",
+      "Fleisch/Wurst",
+      "Fisch",
+      "Milch/Käse",
+      "Fertiggerichte/Snacks",
+      "Backwaren/Süßes",
+      "Tiefkühl",
+      "Kaffee/Tee",
+      "Getränke",
+      "Alkohol",
+      "Grundnahrungsmittel",
+      "Pfand",
+      "Café/Restaurant",
+      "Freizeit/Eintritt",
+      "Abos/Digital",
+      "Spielzeug/Hobby",
+      "Reise/Mobilität",
+      "Kleidung/Schuhe",
+      "Gesundheit/Apotheke",
+      "Haushalt/Ersatzteile",
+      "Haushaltsgeräte",
+      "Körperpflege/Friseur",
+      "Geschenke",
+      "Sport/Fitness",
+      "Spenden",
+      "Auto/Werkstatt",
+      "Wohnen/Energie",
+      "Versicherung",
+      "Sonstiges",
+      "Rabattmarke"
+    ];
+
+    let currentImportId = null;
+    let currentRawSummary = "";
+    let selectedFile = null;
+
+    const appSecretInput = document.getElementById("appSecret");
+    const statusBox = document.getElementById("statusBox");
+    const warnBox = document.getElementById("warnBox");
+    const previewSection = document.getElementById("previewSection");
+    const itemsBody = document.getElementById("itemsBody");
+    const fileNameLabel = document.getElementById("selectedFileName");
+    const receiptImageInput = document.getElementById("receiptImage");
+    const receiptPdfInput = document.getElementById("receiptPdf");
+
+    const savedSecret = localStorage.getItem("bon_app_secret");
+    if (savedSecret) appSecretInput.value = savedSecret;
+
+    function handleFilePick(e) {
+      const f = e.target.files[0];
+      if (f) {
+        selectedFile = f;
+        fileNameLabel.textContent = "Ausgewählt: " + f.name;
+      }
+    }
+
+    receiptImageInput.addEventListener("change", handleFilePick);
+    receiptPdfInput.addEventListener("change", handleFilePick);
+
+    function resetFileSelection() {
+      selectedFile = null;
+      receiptImageInput.value = "";
+      receiptPdfInput.value = "";
+      fileNameLabel.textContent = "Keine Datei ausgewählt";
+    }
+
+    function showStatus(type, html) {
+      statusBox.className = "status " + type;
+      statusBox.innerHTML = html;
+    }
+
+    function clearMessages() {
+      statusBox.className = "status";
+      statusBox.innerHTML = "";
+      warnBox.className = "status warn";
+      warnBox.style.display = "none";
+      warnBox.innerHTML = "";
+    }
+
+    async function prepareFile(file) {
+      if (file.type === "application/pdf") {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const base64 = reader.result.split(",")[1];
+            resolve({ base64, mimeType: "application/pdf" });
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const maxDim = 1200;
+          let width = img.width;
+          let height = img.height;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+          resolve({ base64: dataUrl.split(",")[1], mimeType: "image/jpeg" });
+        };
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+
+    function renderItemRow(item) {
+      const tr = document.createElement("tr");
+      tr.dataset.rawName = item.raw_item_name || item.item_name || "";
+      tr.dataset.unit = item.unit || "Stk";
+      tr.dataset.vatRate = item.vat_rate !== null && item.vat_rate !== undefined ? item.vat_rate : "";
+
+      const optionsHtml = CATEGORIES.map(
+        (c) => `<option value="${c}" ${c === item.category ? "selected" : ""}>${c}</option>`
+      ).join("");
+
+      tr.innerHTML = `
+        <td><input type="text" class="col-name" value="${(item.item_name || "").replace(/"/g, "&quot;")}" /></td>
+        <td><select class="col-cat">${optionsHtml}</select></td>
+        <td><input type="number" step="0.001" class="col-qty num-input" value="${item.quantity ?? 1}" /></td>
+        <td><input type="number" step="0.01" class="col-list num-input" value="${(item.list_price ?? 0).toFixed(2)}" /></td>
+        <td><input type="number" step="0.01" class="col-disc num-input" value="${(item.discount_amount ?? 0).toFixed(2)}" /></td>
+        <td><input type="number" step="0.01" class="col-final num-input" value="${(item.final_price ?? 0).toFixed(2)}" /></td>
+        <td><button type="button" class="del-btn" title="Entfernen">✕</button></td>
+      `;
+
+      const listInp = tr.querySelector(".col-list");
+      const discInp = tr.querySelector(".col-disc");
+      const finalInp = tr.querySelector(".col-final");
+
+      const updateRowFinal = () => {
+        const l = parseFloat(listInp.value) || 0;
+        const d = parseFloat(discInp.value) || 0;
+        finalInp.value = (l + d).toFixed(2);
+        updateTotals();
+      };
+
+      listInp.addEventListener("input", updateRowFinal);
+      discInp.addEventListener("input", updateRowFinal);
+      finalInp.addEventListener("input", updateTotals);
+
+      tr.querySelector(".del-btn").addEventListener("click", () => {
+        tr.remove();
+        updateTotals();
+      });
+
+      itemsBody.appendChild(tr);
+    }
+
+    function updateTotals() {
+      const receiptTotal = parseFloat(document.getElementById("editReceiptTotal").value) || 0;
+      let calcTotal = 0;
+      document.querySelectorAll("#itemsBody tr").forEach((tr) => {
+        calcTotal += parseFloat(tr.querySelector(".col-final").value) || 0;
+      });
+      calcTotal = Math.round(calcTotal * 100) / 100;
+
+      document.getElementById("displayReceiptTotal").textContent = receiptTotal.toFixed(2).replace(".", ",") + " €";
+      document.getElementById("displayCalcTotal").textContent = calcTotal.toFixed(2).replace(".", ",") + " €";
+
+      const diff = Math.round((receiptTotal - calcTotal) * 100) / 100;
+      const badge = document.getElementById("sumMatchBadge");
+      if (Math.abs(diff) < 0.01) {
+        badge.innerHTML = `<span class="badge-ok">✓ Summen stimmen überein</span>`;
+      } else {
+        badge.innerHTML = `<span class="badge-diff">⚠ Differenz: ${diff.toFixed(2).replace(".", ",")} €</span>`;
+      }
+    }
+
+    document.getElementById("editReceiptTotal").addEventListener("input", updateTotals);
+    document.getElementById("addRowBtn").addEventListener("click", () => {
+      renderItemRow({
+        item_name: "",
+        raw_item_name: "",
+        category: "Sonstiges",
+        quantity: 1,
+        unit: "Stk",
+        list_price: 0,
+        discount_amount: 0,
+        final_price: 0,
+        vat_rate: null
+      });
+      updateTotals();
+    });
+
+    document.getElementById("analyzeBtn").addEventListener("click", async () => {
+      clearMessages();
+      const secret = appSecretInput.value.trim();
+      const file = selectedFile;
+
+      if (!secret) return showStatus("error", "❌ Bitte zuerst den App-Code eingeben.");
+      if (!file) return showStatus("error", "❌ Bitte zuerst ein Foto oder PDF eines Belegs auswählen.");
+
+      localStorage.setItem("bon_app_secret", secret);
+
+      const analyzeBtn = document.getElementById("analyzeBtn");
+      analyzeBtn.disabled = true;
+      analyzeBtn.textContent = "Analysiere Beleg mit KI...";
+      previewSection.style.display = "none";
+
+      try {
+        const { base64, mimeType } = await prepareFile(file);
+        const res = await fetch(FUNCTION_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mode: "analyze",
+            appSecret: secret,
+            imageBase64: base64,
+            mimeType: mimeType
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+
+        currentImportId = data.import_id;
+        const p = data.parsed;
+        currentRawSummary = p.raw_ocr_summary || "";
+
+        const warnings = [];
+        if (data.duplicate_warning) warnings.push(data.duplicate_warning);
+        if (Array.isArray(p.uncertainties) && p.uncertainties.length > 0) {
+          warnings.push("Hinweise: " + p.uncertainties.join(" | "));
+        }
+        if (warnings.length > 0) {
+          warnBox.style.display = "block";
+          warnBox.innerHTML = "⚠️ " + warnings.join("<br>⚠️ ");
+        }
+
+        document.getElementById("editStore").value = p.store_name || "";
+        document.getElementById("editDate").value = p.transaction_date || new Date().toISOString().slice(0, 10);
+        document.getElementById("editReceiptId").value = p.external_receipt_id || "";
+        document.getElementById("editPayment").value = p.payment_method || "Karte";
+        document.getElementById("editReceiptTotal").value = (p.receipt_total ?? 0).toFixed(2);
+        document.getElementById("editWifeCard").checked = Boolean(p.is_wife_card);
+
+        itemsBody.innerHTML = "";
+        (p.items || []).forEach(renderItemRow);
+        updateTotals();
+
+        previewSection.style.display = "block";
+        showStatus("success", "✅ Beleg erfolgreich ausgelesen. Bitte Daten prüfen und speichern.");
+      } catch (err) {
+        showStatus("error", "❌ " + err.message);
+      } finally {
+        analyzeBtn.disabled = false;
+        analyzeBtn.textContent = "Beleg prüfen & analysieren";
+      }
+    });
+
+    document.getElementById("approveBtn").addEventListener("click", async () => {
+      const secret = appSecretInput.value.trim();
+      if (!secret) return showStatus("error", "❌ Bitte den App-Code eingeben.");
+
+      const items = [];
+      let calcTotal = 0;
+
+      document.querySelectorAll("#itemsBody tr").forEach((tr) => {
+        const itemName = tr.querySelector(".col-name").value.trim();
+        const category = tr.querySelector(".col-cat").value;
+        const quantity = parseFloat(tr.querySelector(".col-qty").value) || 1;
+        const listPrice = parseFloat(tr.querySelector(".col-list").value) || 0;
+        const discountAmount = parseFloat(tr.querySelector(".col-disc").value) || 0;
+        const finalPrice = parseFloat(tr.querySelector(".col-final").value) || 0;
+        const vatRaw = tr.dataset.vatRate;
+
+        if (itemName) {
+          calcTotal += finalPrice;
+          items.push({
+            raw_item_name: tr.dataset.rawName || itemName,
+            item_name: itemName,
+            category,
+            quantity,
+            unit: tr.dataset.unit || "Stk",
+            list_price: Math.round(listPrice * 100) / 100,
+            discount_amount: Math.round(discountAmount * 100) / 100,
+            final_price: Math.round(finalPrice * 100) / 100,
+            vat_rate: vatRaw !== "" ? parseFloat(vatRaw) : null
+          });
+        }
+      });
+
+      if (items.length === 0) {
+        return showStatus("error", "❌ Es muss mindestens eine Position vorhanden sein.");
+      }
+
+      const receiptTotal = parseFloat(document.getElementById("editReceiptTotal").value) || 0;
+      calcTotal = Math.round(calcTotal * 100) / 100;
+
+      const parsedPayload = {
+        external_receipt_id: document.getElementById("editReceiptId").value.trim(),
+        transaction_date: document.getElementById("editDate").value,
+        store_name: document.getElementById("editStore").value.trim(),
+        payment_method: document.getElementById("editPayment").value,
+        is_wife_card: document.getElementById("editWifeCard").checked,
+        receipt_total: Math.round(receiptTotal * 100) / 100,
+        calculated_total: calcTotal,
+        sum_matches: Math.abs(receiptTotal - calcTotal) < 0.01,
+        raw_ocr_summary: currentRawSummary,
+        items
+      };
+
+      const approveBtn = document.getElementById("approveBtn");
+      approveBtn.disabled = true;
+      approveBtn.textContent = "Speichere in Datenbank...";
+
+      try {
+        const res = await fetch(FUNCTION_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mode: "approve",
+            appSecret: secret,
+            import_id: currentImportId,
+            parsed: parsedPayload
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+
+        previewSection.style.display = "none";
+        resetFileSelection();
+        warnBox.style.display = "none";
+        showStatus(
+          "success",
+          `✅ Gespeichert! Beleg-ID <strong>#${data.receipt_id}</strong> (${data.items_count} Positionen)` +
+            (data.month_total !== null
+              ? `<br>Aktuelle Monatssumme: <strong>${Number(data.month_total).toFixed(2).replace(".", ",")} €</strong>`
+              : "")
+        );
+      } catch (err) {
+        showStatus("error", "❌ Fehler beim Speichern: " + err.message);
+      } finally {
+        approveBtn.disabled = false;
+        approveBtn.textContent = "Prüfen & in Datenbank speichern";
+      }
+    });
+  </script>
+</body>
+</html>
