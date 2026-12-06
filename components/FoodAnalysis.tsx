@@ -6,8 +6,9 @@ import {
   Pie,
   Cell,
   Tooltip,
-  Legend,
 } from "recharts";
+
+import { formatCurrency } from "../lib/formatters";
 
 const COLORS = [
   "#16a34a",
@@ -16,11 +17,21 @@ const COLORS = [
   "#65a30d",
   "#15803d",
   "#4ade80",
+  "#a3e635",
+  "#14532d",
 ];
 
 export default function FoodAnalysis({
   foodData,
 }: any) {
+
+  const sortedFood =
+    [...foodData].sort(
+      (a, b) =>
+        Number(b.amount) -
+        Number(a.amount)
+    );
+
   return (
     <div className="bg-white rounded-xl shadow p-6">
 
@@ -31,28 +42,22 @@ export default function FoodAnalysis({
       <div
         style={{
           width: "100%",
-          height: 400,
+          height: 320,
         }}
       >
-
         <ResponsiveContainer>
-
           <PieChart>
 
             <Pie
-              data={foodData}
+              data={sortedFood}
               dataKey="amount"
-              nameKey="name"
-              outerRadius={140}
-              label
+              nameKey="category"
+              outerRadius={100}
+              label={false}
             >
 
-              {foodData.map(
-                (
-                  _item: any,
-                  index: number
-                ) => (
-
+              {sortedFood.map(
+                (_: any, index: number) => (
                   <Cell
                     key={index}
                     fill={
@@ -62,19 +67,72 @@ export default function FoodAnalysis({
                       ]
                     }
                   />
-
                 )
               )}
 
             </Pie>
 
-            <Tooltip />
-
-            <Legend />
+            <Tooltip
+              formatter={(value: any) =>
+                formatCurrency(value)
+              }
+            />
 
           </PieChart>
-
         </ResponsiveContainer>
+      </div>
+
+      <div className="mt-6 space-y-2">
+
+        {sortedFood.map(
+          (
+            item: any,
+            index: number
+          ) => (
+
+            <div
+              key={index}
+              className="
+                flex
+                justify-between
+                items-center
+                text-sm
+              "
+            >
+
+              <div className="flex items-center gap-2">
+
+                <div
+                  className="w-3 h-3 rounded"
+                  style={{
+                    backgroundColor:
+                      COLORS[
+                        index %
+                        COLORS.length
+                      ],
+                  }}
+                />
+
+                <span>
+                  {
+                    item.category ??
+                    item.name ??
+                    "Unbekannt"
+                  }
+                </span>
+
+              </div>
+
+              <span className="font-semibold">
+                {formatCurrency(
+                  item.amount
+                )}
+              </span>
+
+            </div>
+
+          )
+        )}
 
       </div>
 
